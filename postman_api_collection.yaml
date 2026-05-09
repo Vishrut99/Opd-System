@@ -1,0 +1,510 @@
+openapi: 3.0.0
+info:
+  title: OPD Backend API
+  description: Complete API documentation for the OPD (Outpatient Department) Backend System. This uses Postman dynamic variables for real data generation.
+  version: 1.0.0
+servers:
+  - url: http://localhost:8080/api
+    description: Local Development Server
+
+paths:
+  # ---------------------------------------------------------
+  # PATIENTS
+  # ---------------------------------------------------------
+  /patients:
+    get:
+      summary: Get all patients
+      tags:
+        - Patients
+      responses:
+        '200':
+          description: A list of patients
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Patient'
+    post:
+      summary: Create a new patient
+      tags:
+        - Patients
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatientInput'
+            example:
+              name: "{{$randomFullName}}"
+              gender: "{{patientGender}}"
+              age: {{patientAge}}
+              phoneNumber: "{{$randomPhoneNumber}}"
+      responses:
+        '201':
+          description: Patient created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Patient'
+
+  /patients/{id}:
+    get:
+      summary: Get a patient by ID
+      tags:
+        - Patients
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Patient details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Patient'
+        '404':
+          description: Patient not found
+    put:
+      summary: Update a patient
+      tags:
+        - Patients
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatientInput'
+            example:
+              name: "{{$randomFullName}}"
+              gender: "{{patientGender}}"
+              age: {{patientAge}}
+              phoneNumber: "{{$randomPhoneNumber}}"
+      responses:
+        '200':
+          description: Patient updated successfully
+    delete:
+      summary: Delete a patient
+      tags:
+        - Patients
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Patient deleted successfully
+
+  # ---------------------------------------------------------
+  # DOCTORS
+  # ---------------------------------------------------------
+  /doctors:
+    get:
+      summary: Get all doctors
+      tags:
+        - Doctors
+      responses:
+        '200':
+          description: A list of doctors
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Doctor'
+    post:
+      summary: Add a new doctor
+      tags:
+        - Doctors
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DoctorInput'
+            example:
+              name: "Dr. {{$randomLastName}}"
+              specialization: "{{doctorSpecialization}}"
+              phoneNumber: "{{$randomPhoneNumber}}"
+      responses:
+        '201':
+          description: Doctor created successfully
+
+  /doctors/{id}:
+    get:
+      summary: Get a doctor by ID
+      tags:
+        - Doctors
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Doctor details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Doctor'
+    put:
+      summary: Update a doctor
+      tags:
+        - Doctors
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DoctorInput'
+            example:
+              name: "Dr. {{$randomLastName}}"
+              specialization: "{{doctorSpecialization}}"
+              phoneNumber: "{{$randomPhoneNumber}}"
+      responses:
+        '200':
+          description: Doctor updated successfully
+    delete:
+      summary: Delete a doctor
+      tags:
+        - Doctors
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Doctor deleted successfully
+
+  # ---------------------------------------------------------
+  # APPOINTMENTS
+  # ---------------------------------------------------------
+  /appointments:
+    get:
+      summary: Get all appointments
+      tags:
+        - Appointments
+      responses:
+        '200':
+          description: A list of appointments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Appointment'
+    post:
+      summary: Book an appointment
+      tags:
+        - Appointments
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AppointmentInput'
+            example:
+              patientId: {{patientId}}
+              doctorId: {{doctorId}}
+              appointmentDate: "{{appointmentDate}}"
+              appointmentTime: "{{appointmentTime}}"
+      responses:
+        '201':
+          description: Appointment booked successfully
+
+  /appointments/{id}:
+    get:
+      summary: Get appointment by ID
+      tags:
+        - Appointments
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Appointment details
+    put:
+      summary: Update appointment details/status
+      tags:
+        - Appointments
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AppointmentInput'
+            example:
+              patientId: {{patientId}}
+              doctorId: {{doctorId}}
+              appointmentDate: "{{appointmentDate}}"
+              appointmentTime: "{{appointmentTime}}"
+              status: "{{appointmentStatus}}"
+      responses:
+        '200':
+          description: Appointment updated
+    delete:
+      summary: Cancel an appointment
+      tags:
+        - Appointments
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Appointment cancelled successfully
+
+  # ---------------------------------------------------------
+  # CONSULTATIONS
+  # ---------------------------------------------------------
+  /consultations:
+    get:
+      summary: Get all consultations
+      tags:
+        - Consultations
+      responses:
+        '200':
+          description: A list of consultations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Consultation'
+    post:
+      summary: Create a consultation record
+      tags:
+        - Consultations
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConsultationInput'
+            example:
+              appointmentId: {{appointmentId}}
+              vitalField1: "{{vitalField1}}"
+              vitalField1Value: "{{vitalField1Value}}"
+              vitalField2: "{{vitalField2}}"
+              vitalField2Value: "{{vitalField2Value}}"
+              notes: "{{consultationNotes}}"
+      responses:
+        '201':
+          description: Consultation created successfully
+
+  /consultations/{id}:
+    get:
+      summary: Get consultation details
+      tags:
+        - Consultations
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Consultation details
+    put:
+      summary: Update consultation notes or status
+      tags:
+        - Consultations
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConsultationInput'
+            example:
+              vitalField1: "{{vitalField1}}"
+              vitalField1Value: "{{vitalField1Value}}"
+              vitalField2: "{{vitalField2}}"
+              vitalField2Value: "{{vitalField2Value}}"
+              notes: "{{consultationNotes}}"
+              status: "{{consultationStatus}}"
+      responses:
+        '200':
+          description: Consultation updated
+
+components:
+  schemas:
+    Patient:
+      type: object
+      properties:
+        patientId:
+          type: integer
+        name:
+          type: string
+        gender:
+          type: string
+          enum: [Male, Female, Other]
+        age:
+          type: integer
+        phoneNumber:
+          type: string
+
+    PatientInput:
+      type: object
+      required:
+        - name
+        - gender
+        - age
+        - phoneNumber
+      properties:
+        name:
+          type: string
+        gender:
+          type: string
+          enum: [Male, Female, Other]
+        age:
+          type: integer
+        phoneNumber:
+          type: string
+
+    Doctor:
+      type: object
+      properties:
+        doctorId:
+          type: integer
+        name:
+          type: string
+        specialization:
+          type: string
+        phoneNumber:
+          type: string
+
+    DoctorInput:
+      type: object
+      required:
+        - name
+        - specialization
+      properties:
+        name:
+          type: string
+        specialization:
+          type: string
+        phoneNumber:
+          type: string
+
+    Appointment:
+      type: object
+      properties:
+        appointmentId:
+          type: integer
+        patientId:
+          type: integer
+        doctorId:
+          type: integer
+        appointmentDate:
+          type: string
+          format: date
+        appointmentTime:
+          type: string
+        status:
+          type: string
+          enum: [Scheduled, Completed, Cancelled]
+
+    AppointmentInput:
+      type: object
+      required:
+        - patientId
+        - doctorId
+        - appointmentDate
+        - appointmentTime
+      properties:
+        patientId:
+          type: integer
+        doctorId:
+          type: integer
+        appointmentDate:
+          type: string
+          format: date
+        appointmentTime:
+          type: string
+        status:
+          type: string
+          enum: [Scheduled, Completed, Cancelled]
+
+    Consultation:
+      type: object
+      properties:
+        consultationId:
+          type: integer
+        appointmentId:
+          type: integer
+        vitalField1:
+          type: string
+        vitalField1Value:
+          type: string
+        vitalField2:
+          type: string
+        vitalField2Value:
+          type: string
+        notes:
+          type: string
+        status:
+          type: string
+          enum: ["In Progress", Completed]
+
+    ConsultationInput:
+      type: object
+      required:
+        - appointmentId
+        - vitalField1
+        - vitalField1Value
+        - vitalField2
+        - vitalField2Value
+      properties:
+        appointmentId:
+          type: integer
+        vitalField1:
+          type: string
+        vitalField1Value:
+          type: string
+        vitalField2:
+          type: string
+        vitalField2Value:
+          type: string
+        notes:
+          type: string
+        status:
+          type: string
+          enum: ["In Progress", Completed]

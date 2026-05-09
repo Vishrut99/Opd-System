@@ -1,0 +1,21 @@
+# IDE
+.idea/
+.vscode/
+*.iws
+*.iml
+*.ipr
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Environment / secrets
+.env
+*.env
+
+# Gemini / AI tooling
+.gemini/
+.github/
+
+# PDF docs (optional - remove this line if you want to include)
+*.pdf

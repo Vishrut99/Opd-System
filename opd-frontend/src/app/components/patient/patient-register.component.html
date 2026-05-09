@@ -1,0 +1,193 @@
+<div class="container mt-4">
+  <div class="row">
+    <div class="col-12">
+      <h2 class="mb-4">Patient Management</h2>
+
+      <!-- Success Message -->
+      <div *ngIf="successMessage" class="alert alert-success alert-dismissible fade show">
+        {{ successMessage }}
+      </div>
+
+      <!-- Error Message -->
+      <div *ngIf="errorMessage" class="alert alert-danger alert-dismissible fade show">
+        {{ errorMessage }}
+      </div>
+
+      <!-- Add New Button -->
+      <div class="mb-4">
+        <button
+          class="btn btn-primary"
+          (click)="toggleForm()"
+          *ngIf="!showForm"
+        >
+          + Add New Patient
+        </button>
+      </div>
+
+      <!-- Registration Form -->
+      <div *ngIf="showForm" class="card mb-4">
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0">{{ editingId ? 'Edit Patient' : 'Register New Patient' }}</h5>
+        </div>
+        <div class="card-body">
+          <form [formGroup]="patientForm" (ngSubmit)="onSubmit()">
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="name" class="form-label">Name <span class="text-danger">*</span></label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="name"
+                  formControlName="name"
+                  placeholder="Enter patient name"
+                  [class.is-invalid]="submitted && f['name'].errors"
+                />
+                <div *ngIf="submitted && f['name'].errors" class="invalid-feedback">
+                  <div *ngIf="f['name'].errors['required']">Name is required</div>
+                  <div *ngIf="f['name'].errors['minlength']">Name must be at least 2 characters</div>
+                </div>
+              </div>
+
+              <div class="col-md-6 mb-3">
+                <label for="gender" class="form-label">Gender <span class="text-danger">*</span></label>
+                <select
+                  class="form-select"
+                  id="gender"
+                  formControlName="gender"
+                  [class.is-invalid]="submitted && f['gender'].errors"
+                >
+                  <option value="">Select Gender</option>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Other">Other</option>
+                </select>
+                <div *ngIf="submitted && f['gender'].errors" class="invalid-feedback">
+                  Gender is required
+                </div>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="age" class="form-label">Age <span class="text-danger">*</span></label>
+                <input
+                  type="number"
+                  class="form-control"
+                  id="age"
+                  formControlName="age"
+                  placeholder="Enter age"
+                  min="1"
+                  max="150"
+                  [class.is-invalid]="submitted && f['age'].errors"
+                />
+                <div *ngIf="submitted && f['age'].errors" class="invalid-feedback">
+                  <div *ngIf="f['age'].errors['required']">Age is required</div>
+                  <div *ngIf="f['age'].errors['min'] || f['age'].errors['max']">Age must be between 1 and 150</div>
+                </div>
+              </div>
+
+              <div class="col-md-6 mb-3">
+                <label for="phoneNumber" class="form-label">Phone Number <span class="text-danger">*</span></label>
+                <input
+                  type="tel"
+                  class="form-control"
+                  id="phoneNumber"
+                  formControlName="phoneNumber"
+                  placeholder="Enter 10-digit phone number"
+                  [class.is-invalid]="submitted && f['phoneNumber'].errors"
+                />
+                <div *ngIf="submitted && f['phoneNumber'].errors" class="invalid-feedback">
+                  <div *ngIf="f['phoneNumber'].errors['required']">Phone number is required</div>
+                  <div *ngIf="f['phoneNumber'].errors['pattern']">Phone number must be exactly 10 digits</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="d-flex gap-2">
+              <button
+                type="submit"
+                class="btn btn-success"
+                [disabled]="loading"
+              >
+                <span *ngIf="loading" class="spinner-border spinner-border-sm me-2"></span>
+                {{ editingId ? 'Update Patient' : 'Register Patient' }}
+              </button>
+              <button
+                type="button"
+                class="btn btn-secondary"
+                (click)="resetForm()"
+                [disabled]="loading"
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Search Bar -->
+      <div class="mb-4">
+        <div class="input-group">
+          <input
+            type="text"
+            class="form-control"
+            placeholder="Search by name or phone..."
+            [(ngModel)]="searchQuery"
+            (input)="searchPatients()"
+          />
+        </div>
+      </div>
+
+      <!-- Loading Spinner -->
+      <div *ngIf="loading" class="text-center">
+        <div class="spinner-border" role="status">
+          <span class="visually-hidden">Loading...</span>
+        </div>
+      </div>
+
+      <!-- Patients Table -->
+      <div *ngIf="!loading && filteredPatients.length > 0" class="table-responsive">
+        <table class="table table-striped table-hover">
+          <thead class="table-dark">
+            <tr>
+              <th>Patient ID</th>
+              <th>Name</th>
+              <th>Gender</th>
+              <th>Age</th>
+              <th>Phone Number</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let patient of filteredPatients">
+              <td>{{ patient.id }}</td>
+              <td>{{ patient.name }}</td>
+              <td>{{ patient.gender }}</td>
+              <td>{{ patient.age }}</td>
+              <td>{{ patient.phoneNumber }}</td>
+              <td>
+                <button
+                  class="btn btn-sm btn-warning me-2"
+                  (click)="editPatient(patient)"
+                >
+                  Edit
+                </button>
+                <button
+                  class="btn btn-sm btn-danger"
+                  (click)="deletePatient(patient.id)"
+                >
+                  Delete
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- No Data Message -->
+      <div *ngIf="!loading && filteredPatients.length === 0" class="alert alert-info">
+        No patients found. {{ searchQuery ? 'Try a different search.' : 'Click "Add New Patient" to register one.' }}
+      </div>
+    </div>
+  </div>
+</div>

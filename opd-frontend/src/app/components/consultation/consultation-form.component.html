@@ -1,0 +1,227 @@
+<div class="container mt-4">
+  <div class="row">
+    <div class="col-12">
+      <h2 class="mb-4">Consultation Management</h2>
+
+      <!-- Success Message -->
+      <div *ngIf="successMessage" class="alert alert-success alert-dismissible fade show">
+        {{ successMessage }}
+      </div>
+
+      <!-- Error Message -->
+      <div *ngIf="errorMessage" class="alert alert-danger alert-dismissible fade show">
+        {{ errorMessage }}
+      </div>
+
+      <!-- Add New Button -->
+      <div class="mb-4">
+        <button
+          class="btn btn-primary"
+          (click)="toggleForm()"
+          *ngIf="!showForm"
+        >
+          + New Consultation
+        </button>
+      </div>
+
+      <!-- Consultation Form -->
+      <div *ngIf="showForm" class="card mb-4">
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0">Record New Consultation</h5>
+        </div>
+        <div class="card-body">
+          <form [formGroup]="consultationForm" (ngSubmit)="onSubmit()">
+            <div class="mb-3">
+              <label for="appointmentId" class="form-label">Select Appointment <span class="text-danger">*</span></label>
+              <select
+                class="form-select"
+                id="appointmentId"
+                formControlName="appointmentId"
+                [class.is-invalid]="submitted && f['appointmentId'].errors"
+              >
+                <option value="">Select an appointment</option>
+                <option *ngFor="let apt of pendingAppointments" [value]="apt.id">
+                  Appointment #{{ apt.id }} - {{ getPatientName(apt.patientId) }} on {{ apt.appointmentDate }} at {{ apt.appointmentTime }}
+                </option>
+              </select>
+              <div *ngIf="submitted && f['appointmentId'].errors" class="invalid-feedback">
+                Appointment is required
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="vitalField1" class="form-label">Vital Field 1 Name <span class="text-danger">*</span></label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="vitalField1"
+                  formControlName="vitalField1"
+                  placeholder="e.g., Blood Pressure"
+                  [class.is-invalid]="submitted && f['vitalField1'].errors"
+                />
+                <div *ngIf="submitted && f['vitalField1'].errors" class="invalid-feedback">
+                  This field is required
+                </div>
+              </div>
+
+              <div class="col-md-6 mb-3">
+                <label for="vitalField1Value" class="form-label">Vital Field 1 Value <span class="text-danger">*</span></label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="vitalField1Value"
+                  formControlName="vitalField1Value"
+                  placeholder="e.g., 120/80"
+                  [class.is-invalid]="submitted && f['vitalField1Value'].errors"
+                />
+                <div *ngIf="submitted && f['vitalField1Value'].errors" class="invalid-feedback">
+                  This field is required
+                </div>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="vitalField2" class="form-label">Vital Field 2 Name <span class="text-danger">*</span></label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="vitalField2"
+                  formControlName="vitalField2"
+                  placeholder="e.g., Temperature"
+                  [class.is-invalid]="submitted && f['vitalField2'].errors"
+                />
+                <div *ngIf="submitted && f['vitalField2'].errors" class="invalid-feedback">
+                  This field is required
+                </div>
+              </div>
+
+              <div class="col-md-6 mb-3">
+                <label for="vitalField2Value" class="form-label">Vital Field 2 Value <span class="text-danger">*</span></label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="vitalField2Value"
+                  formControlName="vitalField2Value"
+                  placeholder="e.g., 98.6°F"
+                  [class.is-invalid]="submitted && f['vitalField2Value'].errors"
+                />
+                <div *ngIf="submitted && f['vitalField2Value'].errors" class="invalid-feedback">
+                  This field is required
+                </div>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="notes" class="form-label">Doctor's Notes <span class="text-danger">*</span></label>
+              <textarea
+                class="form-control"
+                id="notes"
+                formControlName="notes"
+                rows="4"
+                placeholder="Enter consultation notes..."
+                [class.is-invalid]="submitted && f['notes'].errors"
+              ></textarea>
+              <div *ngIf="submitted && f['notes'].errors" class="invalid-feedback">
+                Notes are required
+              </div>
+            </div>
+
+            <div class="d-flex gap-2">
+              <button
+                type="submit"
+                class="btn btn-success"
+                [disabled]="loading"
+              >
+                <span *ngIf="loading" class="spinner-border spinner-border-sm me-2"></span>
+                Record Consultation
+              </button>
+              <button
+                type="button"
+                class="btn btn-secondary"
+                (click)="toggleForm()"
+                [disabled]="loading"
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Patient Filter -->
+      <div class="mb-4">
+        <div class="row">
+          <div class="col-md-4">
+            <label for="patientFilter" class="form-label">Filter by Patient</label>
+            <select
+              class="form-select"
+              id="patientFilter"
+              [(ngModel)]="selectedPatientId"
+              (change)="filterConsultationsByPatient()"
+            >
+              <option [value]="null">All Patients</option>
+              <option *ngFor="let patient of patients" [value]="patient.id">
+                {{ patient.name }} (ID: {{ patient.id }})
+              </option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Loading Spinner -->
+      <div *ngIf="loading" class="text-center">
+        <div class="spinner-border" role="status">
+          <span class="visually-hidden">Loading...</span>
+        </div>
+      </div>
+
+      <!-- Consultations Table -->
+      <div *ngIf="!loading && consultations.length > 0" class="table-responsive">
+        <table class="table table-striped table-hover">
+          <thead class="table-dark">
+            <tr>
+              <th>Consultation ID</th>
+              <th>Patient</th>
+              <th>Appointment Date</th>
+              <th>Vital Field 1</th>
+              <th>Vital Field 2</th>
+              <th>Notes</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let consultation of consultations">
+              <td>{{ consultation.id }}</td>
+              <td>{{ getPatientName(getAppointmentDetails(consultation.appointmentId)?.patientId || 0) }}</td>
+              <td>{{ getAppointmentDetails(consultation.appointmentId)?.date }}</td>
+              <td>
+                <small>{{ consultation.vitalField1 }}: <strong>{{ consultation.vitalField1Value }}</strong></small>
+              </td>
+              <td>
+                <small>{{ consultation.vitalField2 }}: <strong>{{ consultation.vitalField2Value }}</strong></small>
+              </td>
+              <td>
+                <small>{{ consultation.notes | slice:0:50 }}{{ consultation.notes.length > 50 ? '...' : '' }}</small>
+              </td>
+              <td>
+                <span class="badge" [ngClass]="{
+                  'bg-warning': consultation.status === 'IN_PROGRESS',
+                  'bg-success': consultation.status === 'COMPLETED'
+                }">
+                  {{ consultation.status }}
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- No Data Message -->
+      <div *ngIf="!loading && consultations.length === 0" class="alert alert-info">
+        No consultations found. Record a new consultation to get started.
+      </div>
+    </div>
+  </div>
+</div>

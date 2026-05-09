@@ -1,0 +1,213 @@
+<div class="container mt-4">
+  <div class="row">
+    <div class="col-12">
+      <h2 class="mb-4">Appointment Management</h2>
+
+      <!-- Success Message -->
+      <div *ngIf="successMessage" class="alert alert-success alert-dismissible fade show">
+        {{ successMessage }}
+      </div>
+
+      <!-- Error Message -->
+      <div *ngIf="errorMessage" class="alert alert-danger alert-dismissible fade show">
+        {{ errorMessage }}
+      </div>
+
+      <!-- Add New Button -->
+      <div class="mb-4">
+        <button
+          class="btn btn-primary"
+          (click)="toggleForm()"
+          *ngIf="!showForm"
+        >
+          + Book New Appointment
+        </button>
+      </div>
+
+      <!-- Booking Form -->
+      <div *ngIf="showForm" class="card mb-4">
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0">Book New Appointment</h5>
+        </div>
+        <div class="card-body">
+          <form [formGroup]="appointmentForm" (ngSubmit)="onSubmit()">
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="patientId" class="form-label">Patient <span class="text-danger">*</span></label>
+                <select
+                  class="form-select"
+                  id="patientId"
+                  formControlName="patientId"
+                  [class.is-invalid]="submitted && f['patientId'].errors"
+                >
+                  <option value="">Select Patient</option>
+                  <option *ngFor="let patient of patients" [value]="patient.id">
+                    {{ patient.name }} (ID: {{ patient.id }})
+                  </option>
+                </select>
+                <div *ngIf="submitted && f['patientId'].errors" class="invalid-feedback">
+                  Patient is required
+                </div>
+              </div>
+
+              <div class="col-md-6 mb-3">
+                <label for="doctorId" class="form-label">Doctor <span class="text-danger">*</span></label>
+                <select
+                  class="form-select"
+                  id="doctorId"
+                  formControlName="doctorId"
+                  [class.is-invalid]="submitted && f['doctorId'].errors"
+                >
+                  <option value="">Select Doctor</option>
+                  <option *ngFor="let doctor of doctors" [value]="doctor.id">
+                    {{ doctor.name }} (ID: {{ doctor.id }})
+                  </option>
+                </select>
+                <div *ngIf="submitted && f['doctorId'].errors" class="invalid-feedback">
+                  Doctor is required
+                </div>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="appointmentDate" class="form-label">Appointment Date <span class="text-danger">*</span></label>
+                <input
+                  type="date"
+                  class="form-control"
+                  id="appointmentDate"
+                  formControlName="appointmentDate"
+                  [class.is-invalid]="submitted && f['appointmentDate'].errors"
+                />
+                <div *ngIf="submitted && f['appointmentDate'].errors" class="invalid-feedback">
+                  <div *ngIf="f['appointmentDate'].errors['required']">Date is required</div>
+                  <div *ngIf="f['appointmentDate'].errors['pastDate']">Date must be in the future</div>
+                </div>
+              </div>
+
+              <div class="col-md-6 mb-3">
+                <label for="appointmentTime" class="form-label">Appointment Time <span class="text-danger">*</span></label>
+                <input
+                  type="time"
+                  class="form-control"
+                  id="appointmentTime"
+                  formControlName="appointmentTime"
+                  [class.is-invalid]="submitted && f['appointmentTime'].errors"
+                />
+                <small class="form-text text-muted">Between 9:00 AM - 6:00 PM</small>
+                <div *ngIf="submitted && f['appointmentTime'].errors" class="invalid-feedback">
+                  <div *ngIf="f['appointmentTime'].errors['required']">Time is required</div>
+                  <div *ngIf="f['appointmentTime'].errors['invalidHours']">Time must be between 9:00 AM - 6:00 PM</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="d-flex gap-2">
+              <button
+                type="submit"
+                class="btn btn-success"
+                [disabled]="loading"
+              >
+                <span *ngIf="loading" class="spinner-border spinner-border-sm me-2"></span>
+                Book Appointment
+              </button>
+              <button
+                type="button"
+                class="btn btn-secondary"
+                (click)="toggleForm()"
+                [disabled]="loading"
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Date Filter -->
+      <div class="mb-4">
+        <div class="row">
+          <div class="col-md-4">
+            <label for="dateFilter" class="form-label">Filter by Date</label>
+            <input
+              type="date"
+              class="form-control"
+              id="dateFilter"
+              [(ngModel)]="selectedDate"
+              (change)="filterByDate()"
+            />
+          </div>
+          <div class="col-md-4 d-flex align-items-end">
+            <button class="btn btn-outline-secondary" (click)="selectedDate = ''; filterByDate()">
+              Reset Filter
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Loading Spinner -->
+      <div *ngIf="loading" class="text-center">
+        <div class="spinner-border" role="status">
+          <span class="visually-hidden">Loading...</span>
+        </div>
+      </div>
+
+      <!-- Appointments Table -->
+      <div *ngIf="!loading && appointments.length > 0" class="table-responsive">
+        <table class="table table-striped table-hover">
+          <thead class="table-dark">
+            <tr>
+              <th>Appointment ID</th>
+              <th>Patient</th>
+              <th>Doctor</th>
+              <th>Date</th>
+              <th>Time</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let apt of appointments">
+              <td>{{ apt.id }}</td>
+              <td>{{ getPatientName(apt.patientId) }}</td>
+              <td>{{ getDoctorName(apt.doctorId) }}</td>
+              <td>{{ apt.appointmentDate }}</td>
+              <td>{{ apt.appointmentTime }}</td>
+              <td>
+                <span class="badge" [ngClass]="{
+                  'bg-success': apt.status === 'SCHEDULED',
+                  'bg-info': apt.status === 'COMPLETED',
+                  'bg-danger': apt.status === 'CANCELLED'
+                }">
+                  {{ apt.status }}
+                </span>
+              </td>
+              <td>
+                <button
+                  *ngIf="apt.status === 'SCHEDULED'"
+                  class="btn btn-sm btn-info me-2"
+                  (click)="markComplete(apt.id)"
+                >
+                  Complete
+                </button>
+                <button
+                  *ngIf="apt.status === 'SCHEDULED'"
+                  class="btn btn-sm btn-danger"
+                  (click)="cancelAppointment(apt.id)"
+                >
+                  Cancel
+                </button>
+                <span *ngIf="apt.status !== 'SCHEDULED'" class="text-muted">-</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- No Data Message -->
+      <div *ngIf="!loading && appointments.length === 0" class="alert alert-info">
+        No appointments found.
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,53 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+  <div class="container-fluid">
+    <a class="navbar-brand fw-bold" href="/">
+      <span class="text-primary">OPD</span> System
+    </a>
+    <button
+      class="navbar-toggler"
+      type="button"
+      (click)="toggleMenu()"
+      [attr.aria-expanded]="isMenuOpen"
+    >
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div
+      class="collapse navbar-collapse"
+      [class.show]="isMenuOpen"
+      id="navbarNav"
+    >
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item">
+          <a
+            class="nav-link"
+            routerLink="/patients"
+            routerLinkActive="active"
+            (click)="closeMenu()"
+          >
+            Patients
+          </a>
+        </li>
+        <li class="nav-item">
+          <a
+            class="nav-link"
+            routerLink="/appointments"
+            routerLinkActive="active"
+            (click)="closeMenu()"
+          >
+            Appointments
+          </a>
+        </li>
+        <li class="nav-item">
+          <a
+            class="nav-link"
+            routerLink="/consultations"
+            routerLinkActive="active"
+            (click)="closeMenu()"
+          >
+            Consultations
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
